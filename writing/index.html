@@ -3,37 +3,326 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Writing · Kritika Pandey</title>
-<meta name="description" content="Notes on research by Kritika Pandey.">
+<title>When is a human actually in the loop? · Kritika Pandey</title>
+<meta name="description" content="Putting a person in an AI workflow is not the same as showing oversight works. A simple model of a reviewer, what it shows, and how meaningful human control could be measured.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="../../assets/post.css">
 </head>
 <body>
 <div class="wrap">
-
   <header class="top">
-    <a class="home" href="../">Home</a>
+    <a class="home" href="../../">Home</a>
     <nav aria-label="Main">
-      <a href="../#research">Research</a>
-      <a href="../#papers">Papers</a>
-      <a href="./" aria-current="page">Writing</a>
-      <a href="../assets/Kritika_Pandey_CV.pdf">CV</a>
+      <a href="../../#research">Research</a>
+      <a href="../../#papers">Papers</a>
+      <a href="../" aria-current="page">Writing</a>
+      <a href="../../assets/Kritika_Pandey_CV.pdf">CV</a>
     </nav>
   </header>
-
-  <main class="post">
-    <h1>Writing</h1>
-    <p class="meta">Notes on what I'm reading, building and wondering about.</p>
-    <ul class="plain-list">
-      <li>
-        <span class="date">December 2026</span>
-        <a href="human-in-the-loop/">When is a human actually in the loop?</a>
-      </li>
-    </ul>
+  <main>
+    <article class="post">
+      <p class="tags"><span>Human–AI interaction</span><span>AI governance</span><span>Modelling</span></p>
+      <h1>When is a human actually in the loop?</h1>
+      <p class="meta">December 2026</p>
+<p>During a recent job interview, I was explaining my research on human oversight in AI-assisted decision-making when the interviewer asked me a question: "So what exactly does human-in-the-loop mean?"</p>
+<p>It's a reasonable question. As more companies introduce AI into their workflows, human oversight is often presented as a way to keep these systems safe and accountable. A human reviews the AI's recommendation, makes the final decision, and can intervene when something goes wrong.</p>
+<p>But the more I thought about the question, the less straightforward the answer seemed.</p>
+<p>Does having a human in the loop mean someone approves every decision? Does it mean they can override the AI? Are they expected to independently verify its reasoning, or simply identify mistakes when they notice them? And if a person consistently follows the AI's recommendation without questioning it, how much oversight is actually taking place?</p>
+<p>These are quite different arrangements, yet we often describe all of them using the same term.</p>
+<p>The distinction matters because adding a human to a workflow is not the same as demonstrating that the workflow is safer.</p>
+<h2>The phrase describes a position, not a result</h2>
+<p>In machine learning, "human in the loop" often refers to people involved in <em>training</em> a system, for example labelling data or giving feedback on outputs.<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup> Here I'm focusing on a narrower case: AI used as decision support after deployment, where a model makes a recommendation and a person is responsible for the final call.</p>
+<p>Within that case, people usually distinguish two setups. In a human-in-the-loop setup, nothing happens until a person signs off on each decision. In a human-on-the-loop setup, the system acts and a person supervises, stepping in when something looks wrong.</p>
+<figure class="fig">
+  <svg viewBox="0 0 640 230" role="img" aria-labelledby="loopTitle">
+    <title id="loopTitle">Two setups. In the loop: the AI's recommendation goes to a person, who makes the decision. On the loop: the AI's output becomes the decision, while a person supervises and can step in.</title>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-ink"/></marker></defs>
+    <g class="lbl"><text x="0" y="52">In the loop</text><text x="0" y="192">On the loop</text></g>
+    <rect x="170" y="28" width="90" height="40" rx="8" class="box"/><text x="215" y="53" class="t">AI</text>
+    <rect x="330" y="28" width="110" height="40" rx="8" class="box hum"/><text x="385" y="53" class="t">Person</text>
+    <rect x="510" y="28" width="120" height="40" rx="8" class="box"/><text x="570" y="53" class="t">Decision</text>
+    <path d="M262 48 H326" class="ln" marker-end="url(#ah)"/><path d="M442 48 H506" class="ln" marker-end="url(#ah)"/>
+    <rect x="170" y="170" width="90" height="40" rx="8" class="box"/><text x="215" y="195" class="t">AI</text>
+    <rect x="510" y="170" width="120" height="40" rx="8" class="box"/><text x="570" y="195" class="t">Decision</text>
+    <path d="M262 190 H506" class="ln" marker-end="url(#ah)"/>
+    <rect x="330" y="112" width="110" height="36" rx="8" class="box hum"/><text x="385" y="135" class="t">Person</text>
+    <path d="M385 150 V186" class="ln dash" marker-end="url(#ah)"/><text x="396" y="170" class="small">can step in</text>
+  </svg>
+  <figcaption>Figure 1. Where the person sits. The labels describe placement, not what the person actually achieves.</figcaption>
+</figure>
+<p>Both labels tell us where the person is placed. Neither tells us what that person actually achieves. That's the question I want to work through here: <strong>how would we know that oversight is working?</strong></p>
+<h2>Oversight is harder than it looks, and easy to assume</h2>
+<p>Earlier research gives a few reasons to take this question seriously.</p>
+<p>The job we leave people with is often the hardest part. In 1983, Lisanne Bainbridge described the "ironies of automation": the more a task is automated, the more the human is left with the rare and difficult job of spotting when the system goes wrong, while getting less everyday practice at the task itself.<sup id="fnref:2"><a class="footnote-ref" href="#fn:2">2</a></sup> Raja Parasuraman and Victor Riley showed that people can rely on automation too much or too little, so the goal isn't more or less trust, but trust in the right cases.<sup id="fnref:3"><a class="footnote-ref" href="#fn:3">3</a></sup></p>
+<p>Policies, meanwhile, tend to assume oversight works. Ben Green reviewed 41 policies requiring human oversight of government algorithms and found that they often assume people can perform oversight functions that the evidence suggests they struggle with.<sup id="fnref:4"><a class="footnote-ref" href="#fn:4">4</a></sup> The EU AI Act asks that people overseeing high-risk systems stay aware of <em>automation bias</em>, the tendency to over-rely on a system's output.<sup id="fnref:5"><a class="footnote-ref" href="#fn:5">5</a></sup> But being aware of a bias isn't the same as having evidence that it's been counteracted.</p>
+<p>The paper that has stayed with me most comes from AI safety rather than HCI: <em>Sleeper Agents</em>, by Evan Hubinger and colleagues at Anthropic, with Ryan Greenblatt among the co-authors.<sup id="fnref:14"><a class="footnote-ref" href="#fn:14">13</a></sup> They trained models that behave safely in most situations but differently when a hidden trigger appears, and found that standard safety training didn't remove the behaviour. The lesson I took from it is that a system can look fine on the cases we happen to check. That is a big part of why I think oversight needs to be measured deliberately, on cases chosen for the purpose, rather than assumed.</p>
+<p>The encouraging part is that oversight can be designed. Zana Buçinca and colleagues found that asking people to form their own judgement before seeing the AI's answer reduced over-reliance on incorrect suggestions.<sup id="fnref:6"><a class="footnote-ref" href="#fn:6">6</a></sup> Sarah Sterz and colleagues argue that effective oversight depends on specific conditions, including real influence over outcomes and access to the right information.<sup id="fnref:7"><a class="footnote-ref" href="#fn:7">7</a></sup> If oversight depends on conditions we can design, then whether it works is something we can study, not just assume.</p>
+<p>To study it, I found it helps to write down a very simple model of what a reviewer does.</p>
+<h2>A simple model of a reviewer</h2>
+<p>Imagine a reviewer going through a queue of cases, each with an AI recommendation. The AI is right some fraction of the time; call that its <strong>accuracy</strong>.</p>
+<p>For each case, the reviewer looks at the evidence and forms an impression of whether something seems off. When the AI is wrong, that impression tends to be stronger, but not always: some errors are obvious, some are subtle, and sometimes a correct recommendation just looks odd. The reviewer overrides the AI when the impression crosses some personal threshold.</p>
+<p>That gives two properties that describe any reviewer:</p>
+<ul>
+<li><strong>Sensitivity</strong>: how well their impressions separate the AI's errors from its correct recommendations. Zero sensitivity means their overrides have nothing to do with whether the AI is actually wrong.</li>
+<li><strong>Caution</strong>: how much it takes before they override. A very cautious reviewer overrides at the slightest doubt; a very trusting one almost never does.</li>
+</ul>
+<p>This is signal detection theory, a framework from psychology that's been used for decades to study things like radiologists reading scans.<sup id="fnref:8"><a class="footnote-ref" href="#fn:8">8</a></sup> Markus Langer, Kevin Baum and Nadine Schlicker have recently argued for using it to study human oversight of AI specifically, separating an overseer's <em>sensitivity</em> from their <em>response bias</em>, which is what I'm calling caution.<sup id="fnref:9"><a class="footnote-ref" href="#fn:9">9</a></sup> Applying signal detection theory to AI oversight is their contribution, not mine. What I add here is a numerical illustration of what the framework implies, and what it suggests for designing and evaluating oversight.<sup id="fnref:10"><a class="footnote-ref" href="#fn:10">10</a></sup></p>
+<p>Every decision ends up in one of four cases:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Reviewer agrees with AI</strong></th>
+<th><strong>Reviewer overrides AI</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AI is wrong</strong></td>
+<td>Missed error</td>
+<td>Catch</td>
+</tr>
+<tr>
+<td><strong>AI is right</strong></td>
+<td>Good agreement</td>
+<td>False override</td>
+</tr>
+</tbody>
+</table>
+<p>From these, two rates matter: the <strong>catch rate</strong> (the share of the AI's errors the reviewer overrides) and the <strong>false-override rate</strong> (the share of the AI's correct recommendations the reviewer overrides anyway).</p>
+<p>This already gives one possible answer to the interview question. <strong>A human is meaningfully in the loop when whether they override depends on whether the AI is actually wrong</strong>, that is, when their catch rate is higher than their false-override rate. A reviewer who approves everything isn't in the loop in this sense. Neither is one who overrides at random, however often they do it.</p>
+<h2>Putting real numbers into the model</h2>
+<p>A model is only as useful as the numbers that go into it, so rather than inventing a reviewer, I wanted to start from real ones. The cleanest data I found comes from a study of automation bias in mammography by Thomas Dratsch and colleagues.<sup id="fnref:11"><a class="footnote-ref" href="#fn:11">11</a></sup></p>
+<p>They asked 27 radiologists to read mammograms alongside what they were told was an AI's suggested BI-RADS category, the standard scale radiologists use to rate how suspicious a finding is. In the 40 test cases, the suggestion was deliberately wrong in 12 and right in 28, so the "AI" was 70% accurate. When the suggestion was right, readers gave the correct category about 80% of the time, whatever their experience. When it was wrong, the picture changed sharply:</p>
+<table>
+<thead>
+<tr>
+<th>Readers</th>
+<th>Correct when AI was right</th>
+<th>Correct when AI was wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inexperienced (11)</td>
+<td>79.7%</td>
+<td>19.8%</td>
+</tr>
+<tr>
+<td>Moderately experienced (11)</td>
+<td>81.3%</td>
+<td>24.8%</td>
+</tr>
+<tr>
+<td>Very experienced (5)</td>
+<td>82.3%</td>
+<td>45.5%</td>
+</tr>
+</tbody>
+</table>
+<p>To use these in the model, I read them in a simplified, yes-or-no way: being right when the AI was wrong counts as a catch, and being wrong when the AI was right counts as a false override. That gives each group an implied sensitivity and level of caution.<sup id="fnref:12"><a class="footnote-ref" href="#fn:12">12</a></sup></p>
+<p>That simplification matters. The study records whether readers reached the correct category, not whether they noticed the AI was wrong. If the AI suggested BI-RADS 3 and the right answer was 4, a reader who chose 4 corrected the error, but a reader who chose 2 also departed from the AI and was still wrong. The model treats those two the same way, the study doesn't. So the numbers below are outcome-based illustrations: the accuracy calculations follow directly from what was reported, but anything they suggest about <em>how</em> readers were reasoning is a hypothesis, not a measurement.</p>
+<figure class="fig"><picture><source srcset="fig_readers_roc_dark.png" media="(prefers-color-scheme: dark)"><img class="chart" src="fig_readers_roc.png" alt="Chart of catch rate against false-override rate. Inexperienced and moderately experienced readers from the mammography study sit close to the no-skill diagonal; very experienced readers sit above it, catching 45.5% of AI errors with 17.7% false overrides. Arrows show two ways to reach 70% caught: becoming more sceptical (39% false overrides) or discriminating better (17.7% false overrides)." loading="lazy"></picture><figcaption>Figure 2. The three reader groups in Dratsch et al. (2023), placed in the model under a simplified yes-or-no reading of their reported outcomes (filled points), and two modelled ways for the very experienced readers to catch 70% of errors (hollow points).</figcaption></figure>
+<p>The first result is still striking. For the inexperienced readers, the share correct when the AI was wrong (19.8%) and the share incorrect when it was right (20.3%) are almost exactly the same. Under this simplified reading, they showed almost no effective discrimination between correct and incorrect recommendations. These group averages can't establish their true ability to detect errors, but they do show that, in outcome terms, their departures from the AI didn't line up with the AI's mistakes. The moderately experienced readers were only a little better. Only the very experienced readers showed clear discrimination, and even then they reached the right answer on fewer than half of the AI's errors.</p>
+<p>I want to be careful about what this does and doesn't show. These are readers in one study, in one experimental setting, with a scale that has more than two answers, so a reader could depart from a wrong suggestion and still pick another wrong category. That would make the catch rates here, if anything, lower than readers' ability to <em>notice</em> an error. But it's a real, published data point, and it's the one I'll use for the rest of the essay.</p>
+<h2>What the model shows</h2>
+<h3>1. More scepticism isn't the same as better judgement</h3>
+<p>This is the result I think matters most.</p>
+<p>Take the very experienced readers: they caught 45.5% of the AI's errors and wrongly departed from 17.7% of its correct suggestions. Suppose we want them to catch 70%. There are two very different ways to get there.</p>
+<p>One is to make them more sceptical: same sensitivity, lower threshold. In the model, getting to a 70% catch rate this way pushes their false-override rate from 17.7% to about 39%. The other is to make them better at telling the difference: higher sensitivity, same threshold. Then they catch 70% while still only wrongly overriding 17.7%.</p>
+<p>On paper, both interventions "increase error catching". In practice they're very different. With the study's 70%-accurate AI, the more sceptical readers would bring team accuracy <em>down</em> from about 71% to 64%, below the AI on its own. The more discriminating readers would lift it to about 79%.</p>
+<figure class="fig"><picture><source srcset="fig_scepticism_vs_discrimination_bars_dark.png" media="(prefers-color-scheme: dark)"><img class="chart" src="fig_scepticism_vs_discrimination_bars.png" alt="Three bar charts. Catch rate: baseline 46%, more sceptical 70%, better discrimination 70%. False-override rate: baseline 18%, more sceptical 39%, better discrimination 18%. Combined accuracy: AI alone 70%, baseline 71%, more sceptical 64%, better discrimination 79%." loading="lazy"></picture><figcaption>Figure 3. Same catch rate, very different outcomes. Model built on the very experienced readers' reported outcomes, with the study's 70%-accurate AI.</figcaption></figure>
+<p>That is why I think the most useful research question here isn't whether an oversight design reduces over-reliance, but:</p>
+<blockquote class="q">
+<p><strong>Which oversight designs improve people's ability to distinguish correct from incorrect AI recommendations, rather than just making them more sceptical?</strong></p>
+</blockquote>
+<p>You could test this directly by comparing evidence-first interfaces, independent judgements before seeing the AI's answer, mandatory verification steps and escalation to a second reviewer, and measuring both rates for each. Many design studies report one number, how much over-reliance went down. But that result could come from better sensitivity, a shifted threshold, or both, and those have very different implications.</p>
+<p>I first ran into a small version of this question in ChargeSense, a team project where we designed a field study comparing gamified phone-charging alerts with plain alerts: does a more engaging prompt change behaviour more than a plain one? For AI oversight the harder version is whether a design gets people to react to the <em>right</em> cases, not just to react more.</p>
+<h3>2. The more accurate the AI, the more precise the human has to be</h3>
+<p>There's a neat rule that falls out of the model. A reviewer improves overall accuracy only if</p>
+<blockquote>
+<p>(AI error rate) × (catch rate) &gt; (AI accuracy) × (false-override rate)</p>
+</blockquote>
+<p>In words: the errors they fix have to outnumber the correct decisions they break. As the AI gets more accurate, there are far more correct recommendations to break than errors to fix.</p>
+<p>Beating the AI alone is only half of the test, though. True complementarity means the human–AI team does better than <em>both</em> the AI and the human working alone. The figures I'm using compare the team with the AI alone, so they can't show complementarity, only whether the review helped or hurt relative to the AI.</p>
+<figure class="fig"><picture><source srcset="fig_readers_breakeven_dark.png" media="(prefers-color-scheme: dark)"><img class="chart" src="fig_readers_breakeven.png" alt="Line chart of how much each reader group's review changes accuracy as AI accuracy rises. All three lines slope down and cross zero: inexperienced readers at 49% AI accuracy, moderately experienced at 57%, very experienced at 72%." loading="lazy"></picture><figcaption>Figure 4. Using each group's observed catch and false-override rates, the change in accuracy their review would bring for AIs of different accuracy. Above zero, the review helps; below, it hurts.</figcaption></figure>
+<p>Applied to the mammography readers, the rule gives a clear cut-off for each group. The very experienced readers, with their observed catch and false-override rates, improve accuracy only when the AI is less than about 72% accurate. In the study, with a 70%-accurate AI, they were just above that line: about 71% team accuracy. Against a 90%-accurate AI, the same readers would bring accuracy down to about 79%. The moderately experienced readers break even at about 57% AI accuracy, and the inexperienced readers at about 49%, which is to say that, against almost any useful AI, their review would make decisions less accurate.</p>
+<p>This is the part I find most important for how we talk about oversight. As AI systems improve, the bar for oversight that adds accuracy doesn't get easier. It gets steeper, because what matters most is how rarely the reviewer overturns a correct recommendation.</p>
+<h3>3. Agreement rates can't tell a good reviewer from a bad one</h3>
+<p>Organisations often have one easily available number: how often reviewers agree with the AI. The model suggests it says very little on its own.</p>
+<p>With the study's 70%-accurate AI, and the same simplified reading, the very experienced readers kept to the AI's suggestion on about 74% of cases. A reviewer with <em>no</em> sensitivity at all, who simply departed from the AI on a random 26% of cases, would have exactly the same agreement rate. But that reviewer's team accuracy would be about 60%, against about 71% for the experienced readers. You can only tell the two apart by knowing which of the AI's recommendations were actually wrong.</p>
+<h3>4. Accuracy isn't the whole story</h3>
+<p>So far I've treated every mistake as equally bad. Usually they aren't. In screening, missing a cancer is far worse than an unnecessary follow-up, and in many settings a missed error is far worse than a second look.</p>
+<p>The model can include this. If a missed error is five times as costly as a false override, the very experienced readers' review cuts the expected cost of mistakes by about 37% compared with the AI alone, even though it barely changes accuracy. Measured only by accuracy, their review looks marginal. Measured by what matters in that setting, it's doing real work.</p>
+<p>And some of what oversight is for doesn't fit into this model at all. A reviewer might notice an unusual harm the model wasn't built to recognise, bring in context the model can't see, or make sure the person affected gets a decision they can understand and appeal. The EU AI Act frames human oversight around preventing risks to health, safety and fundamental rights, not around classification accuracy.<sup id="fnref2:5"><a class="footnote-ref" href="#fn:5">5</a></sup> Any serious evaluation needs to start by asking what the human is actually expected to contribute in that setting.</p>
+<h2>Try it yourself</h2>
+<div class="sim" id="sim">
+  <div class="sim-controls">
+    <label>AI accuracy <output id="o-a"></output>
+      <input type="range" id="s-a" min="60" max="99.5" step="0.5" value="70"></label>
+    <label>Reviewer sensitivity <output id="o-d"></output>
+      <input type="range" id="s-d" min="0" max="3" step="0.01" value="0.81"></label>
+    <label>Reviewer caution <output id="o-c"></output>
+      <input type="range" id="s-c" min="-0.5" max="3" step="0.01" value="0.93" class="flip"></label>
+    <label>A missed error costs <output id="o-k"></output>
+      <input type="range" id="s-k" min="1" max="20" step="1" value="1"></label>
+    <div class="presets"><span>Load readers from the mammography study:</span>
+      <button type="button" data-d="-0.02" data-c="0.83">Inexperienced</button>
+      <button type="button" data-d="0.21" data-c="0.89">Moderately experienced</button>
+      <button type="button" data-d="0.81" data-c="0.93">Very experienced</button>
+    </div>
+    <button type="button" id="best">Set the best caution for these costs</button>
+  </div>
+  <div class="sim-out">
+    <svg viewBox="0 0 260 260" class="roc" role="img" aria-label="The reviewer's position: catch rate against false-override rate">
+      <rect x="30" y="10" width="220" height="220" class="frame"/>
+      <polygon id="win" class="win"/>
+      <line x1="30" y1="230" x2="250" y2="10" class="diag"/>
+      <path id="curve" class="curve"/>
+      <circle id="pt" r="7" class="pt"/>
+      <text x="140" y="254" class="ax">false-override rate</text>
+      <text x="12" y="120" class="ax" transform="rotate(-90 12 120)">catch rate</text>
+      <text x="196" y="210" class="tiny">no skill</text>
+    </svg>
+    <dl class="sim-stats">
+      <div><dt>Catches the AI's errors</dt><dd id="r-h"></dd></div>
+      <div><dt>Wrongly overrides correct advice</dt><dd id="r-f"></dd></div>
+      <div><dt>Agrees with the AI</dt><dd id="r-g"></dd></div>
+      <div><dt>Team accuracy</dt><dd id="r-acc"></dd></div>
+      <div class="wide"><dt>Cost of mistakes compared with the AI alone</dt><dd id="r-cost"></dd></div>
+    </dl>
+    <p class="verdict" id="verdict"></p>
+  </div>
+</div>
+<p class="sim-note">The presets use each reader group's observed rates with the study's 70%-accurate AI (the inexperienced group's sensitivity, −0.02, shows as 0). The shaded area is where the reviewer improves on the AI's accuracy. Caution runs from sceptical (left) to trusting (right). Sensitivity is d′: 0 means overrides are unrelated to whether the AI is wrong.</p>
+<script>
+(function(){
+  function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+0.3275911*x);
+    var y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+  function Phi(x){return 0.5*(1+erf(x/Math.SQRT2));}
+  var $=function(id){return document.getElementById(id);};
+  var X=function(f){return 30+220*f;}, Y=function(h){return 230-220*h;};
+  function pct(v,dp){return (v*100).toFixed(dp===undefined?1:dp)+'%';}
+  function update(){
+    var a=+$('s-a').value/100, d=+$('s-d').value, c=+$('s-c').value, k=+$('s-k').value;
+    var H=1-Phi(c-d), F=1-Phi(c);
+    var acc=a*(1-F)+(1-a)*H, agree=a*(1-F)+(1-a)*(1-H);
+    var costAI=(1-a)*k, costT=(1-a)*(1-H)*k+a*F;
+    $('o-a').textContent=pct(a,1); $('o-d').textContent=d.toFixed(2);
+    $('o-c').textContent=c<0.6?'sceptical':(c<1.6?'moderate':'trusting'); $('o-k').textContent=k+'× a false override';
+    $('r-h').textContent=pct(H); $('r-f').textContent=pct(F); $('r-g').textContent=pct(agree);
+    $('r-acc').textContent=pct(acc)+' (AI alone '+pct(a)+')';
+    var red=1-costT/costAI; $('r-cost').textContent=(red>=0?pct(red)+' lower':pct(-red)+' higher');
+    var v=$('verdict');
+    if(d<0.05){v.textContent='With no sensitivity, overrides are unrelated to whether the AI is wrong. This reviewer is not meaningfully in the loop.';v.className='verdict bad';}
+    else if(acc>a){v.textContent='This reviewer improves accuracy: the errors they fix outnumber the correct decisions they break.';v.className='verdict good';}
+    else if(red>0){v.textContent='Accuracy drops, but the cost of mistakes falls: missed errors are expensive enough to justify the extra overrides.';v.className='verdict mid';}
+    else {v.textContent='This reviewer makes outcomes worse than the AI alone: they overturn too many correct recommendations for the errors they catch.';v.className='verdict bad';}
+    var p='';for(var i=0;i<=80;i++){var cc=4-i*0.1;var hh=1-Phi(cc-d),ff=1-Phi(cc);p+=(i?'L':'M')+X(ff).toFixed(1)+' '+Y(hh).toFixed(1);}
+    $('curve').setAttribute('d',p);
+    var s=a/(1-a); var fEnd=Math.min(1,1/s);
+    $('win').setAttribute('points',[X(0),Y(0),X(fEnd),Y(Math.min(1,s*fEnd)),X(0),Y(1)].join(' ').replace(/(\S+) (\S+)/g,'$1,$2'));
+    $('pt').setAttribute('cx',X(F)); $('pt').setAttribute('cy',Y(H));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.presets button'),function(b){b.addEventListener('click',function(){
+    $('s-a').value=70; $('s-d').value=Math.max(0,+b.getAttribute('data-d')); $('s-c').value=b.getAttribute('data-c'); $('s-k').value=1; update();});});
+  ['s-a','s-d','s-c','s-k'].forEach(function(id){$(id).addEventListener('input',update);});
+  $('best').addEventListener('click',function(){
+    var a=+$('s-a').value/100, d=Math.max(+$('s-d').value,0.05), k=+$('s-k').value;
+    var c=Math.log(a/((1-a)*k))/d+d/2; c=Math.max(-0.5,Math.min(3,c)); $('s-c').value=c; update();});
+  update();
+})();
+</script>
+<h2>Measuring meaningful human control</h2>
+<p>If the meaningful question is whether a reviewer can tell when the AI is wrong, then we need cases where we know the answer. Agreement rates and override rates aren't enough.</p>
+<p>One option comes from airport security. Baggage screening systems can project fictional threat images into real X-ray scans and record whether screeners detect them. Recent work suggests this gives a reliable and valid measure of screener performance, but only when the test images are challenging enough and each screener sees about 100 of them.<sup id="fnref:13"><a class="footnote-ref" href="#fn:13">14</a></sup></p>
+<p>The model points to a similar number for AI oversight. The mammography study, like many lab studies, gave each reader 12 cases with a wrong suggestion. For a single reader with the very experienced group's sensitivity, 12 known errors leaves the estimate so uncertain that it can't reliably be told apart from zero: 95% of simulated estimates fall between −0.11 and 1.76, around a true value of 0.81. With about 100 known errors, and a good record of which ordinary cases the AI got right, the range narrows to roughly 0.56 to 1.07. Twelve cases are enough to compare <em>groups</em> of readers, as the study did, but not to say whether a particular person is exercising meaningful oversight. The figure of about 100 is an illustration from this model and these rates, not a universal requirement: the number you need depends on how skilled the reviewer is, how precise the estimate has to be, and how many correct cases you can audit. The simulation code is linked in the notes, so anyone can try other values.</p>
+<figure class="fig"><picture><source srcset="fig_readers_measurement_dark.png" media="(prefers-color-scheme: dark)"><img class="chart" src="fig_readers_measurement.png" alt="For a reader with the very experienced group's sensitivity of 0.81, the study's 12 known-error cases give estimates ranging from -0.11 to 1.76. With 100 known errors and 2,000 audited correct cases the range narrows to 0.56 to 1.07." loading="lazy"></picture><figcaption>Figure 5. How precisely one reader's sensitivity can be estimated (band holds 95% of 20,000 simulated audits). Simulation based on the very experienced group's rates.</figcaption></figure>
+<p>There are two complications. The first is ethical: inserting deliberately wrong AI recommendations into live insurance, healthcare or government queues could affect real people if a test case slips through. So it helps to separate controlled testing with simulated cases, shadow evaluation where reviewers' decisions don't take effect, and careful live monitoring where any planted case is designed so that it can never change a real outcome.</p>
+<p>The second is that planted errors may not look like the AI's real ones. If test errors are easier to spot than the AI's genuine failures, oversight will look better in testing than it is in practice. Test cases need to resemble the mistakes the system actually makes.</p>
+<h2>Where the model is wrong</h2>
+<p>A model this simple leaves a lot out, and the gaps are where I think the interesting research is.</p>
+<p><strong>Overriding isn't the same as correcting.</strong> For yes-or-no decisions, rejecting a wrong recommendation gives the right answer. For anything more complex, like a five-point scale, a reviewer can reject a wrong recommendation and still reach a different wrong conclusion. Detection, overriding and the final decision need to be measured separately.</p>
+<p><strong>People don't stay the same.</strong> The model treats sensitivity and caution as fixed. In reality, people get tired, build habits and learn how far to trust the system, often from feedback they only get when they happen to check. Caution probably drifts as an AI seems reliable, which is exactly when its rare errors are hardest to catch.</p>
+<p><strong>The AI's recommendation isn't separate from the evidence.</strong> The model assumes the reviewer's impression of a case is independent of what the AI said. But seeing the recommendation first can anchor judgement, and explanations can change both how sensitive and how cautious people are. The inexperienced mammography readers' weak discrimination may partly reflect exactly this.</p>
+<p><strong>Errors aren't all equally detectable.</strong> The AI's mistakes are likely concentrated in exactly the cases that are hard for people too, which would make real sensitivity lower than anything measured on average cases.</p>
+<p><strong>One study isn't a population.</strong> The numbers here come from one study with 27 readers, of whom only five were in the very experienced group, in one country, on one task. Other settings could look quite different, and I'd like to see the same calculations run on more data.</p>
+<p><strong>Oversight is rarely one person.</strong> Real systems have supervisors, second reviewers and appeals. A supervisor "on the loop" might make individual reviewers relax, assuming someone else will catch problems. The model has nothing to say about that yet.</p>
+<h2>Why this worries me</h2>
+<p>What worries me most isn't a particular model or study. It's the speed at which AI is being brought into work that really matters, compared with how slowly people are being trained to work alongside it. In practice, AI often becomes a shortcut for getting through more work faster, rather than a tool for doing the work better.</p>
+<p>That has a cost that's easy to miss. Someone who learnt a job before AI arrived knows what the work used to involve. They have a sense of what a careful decision looks like, so they can notice when the AI's version is missing something. Someone who starts a job today, with the AI already in place, may never build that sense. If you've only ever seen the AI's recommendations, it's very hard to tell what you're overlooking, because you don't know what you would have checked without it.</p>
+<p>The mammography numbers are at least consistent with this worry. The very experienced readers were the only group whose departures from the AI clearly lined up with its mistakes, which suggests that this kind of judgement comes from experience. The study doesn't show that using AI erodes skill, and I don't want to overstate it. But it raises a hypothesis I'd like to see tested, Bainbridge's irony in a new form: if newcomers learn the job <em>through</em> the AI, the skill that oversight depends on may never get built in the first place.</p>
+<h2>"Isn't some oversight better than none?"</h2>
+<p>It's a natural response, but it's also the assumption I'm questioning, so I don't think it should be conceded too quickly.</p>
+<p>The model makes the point concrete. A reviewer with no real sensitivity who departs from the AI some of the time makes decisions less accurate, for any AI that's right more often than it's wrong, because their overrides land on correct recommendations more often than on errors. Imperfect oversight can also slow decisions down, give organisations misplaced confidence that risks are handled, and create the impression of accountability without the substance.</p>
+<p>Responsibility and accountability aren't the same thing either. Naming a person as the decision-maker doesn't make the system accountable unless that person can understand what the AI did, has the information to question it, and has real authority to change the outcome.</p>
+<h2>What organisations should have to show</h2>
+<p>If oversight is a safety measure, it should be evaluated like one. For organisations deploying AI with human oversight in high-stakes settings, I think that means showing at least:</p>
+<ol>
+<li><strong>Both rates, not one.</strong> How often reviewers catch the AI's errors <em>and</em> how often they wrongly override its correct recommendations, measured on cases with known answers, with enough cases (on the order of a hundred known errors per reviewer) to say something about individuals.</li>
+<li><strong>Whether the team beats both the AI alone and people working alone</strong>, on the outcome that actually matters in that setting, which might be accuracy, cost of harm, or something else.</li>
+<li><strong>That test cases resemble real failures</strong>, and that the conditions for oversight (time per case, access to evidence, authority to disagree) are in place and stay in place over time.</li>
+</ol>
+<h2>What I still don't know</h2>
+<p>Most studies of AI oversight observe people over short sessions. Whether the same patterns hold over months of real workplace use is a much harder question. I'd also like to know how well this simple model holds up beyond one study: whether the false-override rate really becomes the deciding factor as AI accuracy rises across other tasks, and whether designs that seem to reduce over-reliance are improving sensitivity or only shifting caution.</p>
+<h2>Back to the interview</h2>
+<p>When the interviewer asked what human-in-the-loop means, I took it as a request for a definition. I now think the honest answer is a condition rather than a definition: a human is in the loop when their decisions respond to whether the AI is actually wrong, and when that response makes the outcomes that matter better than they would be without them.</p>
+<p>By that standard, putting a person in the workflow is only the start. A human in the loop isn't a safeguard by itself. It's a claim that a safeguard exists, and it deserves the same scrutiny as any other safety measure.</p>
+<hr />
+<p><strong>Notes</strong></p>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:1">
+<p>This includes approaches like active learning and reinforcement learning from human feedback, which raise their own oversight questions but aren't the focus here.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>Bainbridge, L. (1983). Ironies of automation. <em>Automatica</em>, 19(6).&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 2 in the text">&#8617;</a></p>
+</li>
+<li id="fn:3">
+<p>Parasuraman, R. &amp; Riley, V. (1997). Humans and automation: use, misuse, disuse, abuse. <em>Human Factors</em>, 39(2).&#160;<a class="footnote-backref" href="#fnref:3" title="Jump back to footnote 3 in the text">&#8617;</a></p>
+</li>
+<li id="fn:4">
+<p>Green, B. (2022). The flaws of policies requiring human oversight of government algorithms. <em>Computer Law &amp; Security Review</em>.&#160;<a class="footnote-backref" href="#fnref:4" title="Jump back to footnote 4 in the text">&#8617;</a></p>
+</li>
+<li id="fn:5">
+<p>EU Artificial Intelligence Act, Article 14: Human oversight.&#160;<a class="footnote-backref" href="#fnref:5" title="Jump back to footnote 5 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:5" title="Jump back to footnote 5 in the text">&#8617;</a></p>
+</li>
+<li id="fn:6">
+<p>Buçinca, Z., Malaya, M. &amp; Gajos, K. Z. (2021). To trust or to think: cognitive forcing functions can reduce overreliance on AI in AI-assisted decision-making. <em>Proc. ACM HCI (CSCW)</em>.&#160;<a class="footnote-backref" href="#fnref:6" title="Jump back to footnote 6 in the text">&#8617;</a></p>
+</li>
+<li id="fn:7">
+<p>Sterz, S., Baum, K., Biewer, S., Hermanns, H., Lauber-Rönsberg, A., Meinel, P. &amp; Langer, M. (2024). On the quest for effectiveness in human oversight: interdisciplinary perspectives. <em>ACM FAccT</em>.&#160;<a class="footnote-backref" href="#fnref:7" title="Jump back to footnote 7 in the text">&#8617;</a></p>
+</li>
+<li id="fn:8">
+<p>Green, D. M. &amp; Swets, J. A. (1966). <em>Signal Detection Theory and Psychophysics</em>. Wiley.&#160;<a class="footnote-backref" href="#fnref:8" title="Jump back to footnote 8 in the text">&#8617;</a></p>
+</li>
+<li id="fn:9">
+<p>Langer, M., Baum, K. &amp; Schlicker, N. (2025). Effective human oversight of AI-based systems: a signal detection perspective on the detection of inaccurate and unfair outputs. <em>Minds and Machines</em>, 35.&#160;<a class="footnote-backref" href="#fnref:9" title="Jump back to footnote 9 in the text">&#8617;</a></p>
+</li>
+<li id="fn:10">
+<p>The model is the standard equal-variance signal detection model. When the AI is right, the reviewer's impression is drawn from a normal distribution with mean 0; when it's wrong, from one with mean d′ (the sensitivity). The reviewer overrides when the impression exceeds a threshold c (the caution). So catch rate = 1 − Φ(c − d′) and false-override rate = 1 − Φ(c), where Φ is the standard normal distribution function, and team accuracy is a·(1 − false-override rate) + (1 − a)·catch rate for AI accuracy a. The code that produces every number and figure here is at <a href="oversight_model.py">oversight_model.py</a>.&#160;<a class="footnote-backref" href="#fnref:10" title="Jump back to footnote 10 in the text">&#8617;</a></p>
+</li>
+<li id="fn:11">
+<p>Dratsch, T. et al. (2023). Automation bias in mammography: the impact of artificial intelligence BI-RADS suggestions on reader performance. <em>Radiology</em>. https://doi.org/10.1148/radiol.222176. The figures used here are the group means reported in the paper's abstract.&#160;<a class="footnote-backref" href="#fnref:11" title="Jump back to footnote 11 in the text">&#8617;</a></p>
+</li>
+<li id="fn:12">
+<p>For each group, catch rate = share correct when the suggestion was wrong, and false-override rate = 1 − share correct when the suggestion was right. Then d′ = z(catch rate) − z(false-override rate) and c = z(1 − false-override rate). This gives d′ ≈ 0.0 for inexperienced readers, 0.2 for moderately experienced and 0.8 for very experienced. The "more sceptical" and "better discrimination" variants keep d′ or c fixed and solve for a 70% catch rate. The measurement simulation draws 20,000 audits per setting for a reader with the very experienced group's rates; "12 errors" uses the study's 28 correct cases, the other settings assume 2,000 audited correct cases. Group means hide variation between individual readers, so these are group-level illustrations, not estimates for any one radiologist.&#160;<a class="footnote-backref" href="#fnref:12" title="Jump back to footnote 12 in the text">&#8617;</a></p>
+</li>
+<li id="fn:14">
+<p>Hubinger, E., Denison, C., Mu, J., Lambert, M., Tong, M., MacDiarmid, M., et al. (2024). Sleeper agents: training deceptive LLMs that persist through safety training. arXiv:2401.05566.&#160;<a class="footnote-backref" href="#fnref:14" title="Jump back to footnote 13 in the text">&#8617;</a></p>
+</li>
+<li id="fn:13">
+<p>Buser, D., Schwaninger, A., Rehor, V. &amp; Sterchi, Y. (2025). Reliability and validity of threat image projection data as a measure of performance in X-ray baggage screening. <em>Transportation Research Part A: Policy and Practice</em>, 200.&#160;<a class="footnote-backref" href="#fnref:13" title="Jump back to footnote 14 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
+      <p><a href="../">Back to all writing</a></p>
+    </article>
   </main>
-
 </div>
 </body>
 </html>
